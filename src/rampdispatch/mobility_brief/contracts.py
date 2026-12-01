@@ -18,7 +18,7 @@ class Term:
 class Request:
     text: str
     subject: str
-    scope: str
+    scope: str | None
     at: datetime
     terms: tuple[Term, ...]
     facts: Mapping[str, object]

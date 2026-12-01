@@ -10,11 +10,17 @@ from .boarding_rules.service import duty_review, evaluate
 from .transfer_shortlist.contracts import Principal
 from .transfer_shortlist.service import approval_deadline, choose, decision_envelope, review_offer, verify_handover
 from .boarding_log import service as journal
+from .followup import service as followup
+
+
+def setup_state(con):
+    journal.setup(con)
+    followup.setup(con)
 
 
 class Desk:
     def __init__(self, db):
-        self.editions = Editions(db, journal.setup)
+        self.editions = Editions(db, setup_state)
 
     def publish(self, payload):
         if not isinstance(payload, dict):
@@ -41,6 +47,13 @@ class Desk:
         if 'at' in payload and not principal.operator:
             raise InputProblem('clock_override_requires_operator', 'at')
         with self.editions.connection(write=True) as con:
+            prior = journal.replay_decision(con, request, principal, self.editions, payload)
+            if prior is not None:
+                return prior
+            resolution = None
+            if request.conversation is not None:
+                resolution = followup.resolve(con, request, principal)
+                request = resolution.request
             view = self.editions.view(con, request.at, request.scope)
             identity, prior = journal.check_replay(con, request, principal, view, payload)
             if prior is not None:
@@ -52,13 +65,18 @@ class Desk:
             metadata['source_tally'] = recall_channel_receipt(candidates, view)
             findings = evaluate(candidates, view, request, principal.groups)
             metadata['intake_review'] = duty_review(findings, request)
+            if resolution is not None:
+                metadata['followup'] = resolution.note
             chosen = choose(findings, request, metadata, {})
             decision = decision_envelope(chosen, request, view, metadata)
             decision['handover'] = review_offer(chosen, request)
             decision['handover_check'] = verify_handover(decision)
             decision['decision_window'] = approval_deadline(decision)
 
-            return journal.file_receipt(con, decision, request, principal, view, payload, identity)
+            result = journal.file_receipt(con, decision, request, principal, view, payload, identity)
+            if resolution is not None:
+                followup.record_turn(con, resolution, principal, result['receipt'])
+            return result
 
     def receipt(self, ticket, scope, principal, *, clock=None):
         key(scope, 'venue')

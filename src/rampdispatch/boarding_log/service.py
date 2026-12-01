@@ -15,9 +15,18 @@ CREATE TABLE IF NOT EXISTS shuttle_receipts (
 CREATE INDEX IF NOT EXISTS shuttle_subject_receipts ON shuttle_receipts(scope, subject, cursor, created);
 """
 
+REPLAY_DDL = """
+CREATE TABLE IF NOT EXISTS shuttle_replay_index (
+    subject TEXT NOT NULL, request_id TEXT NOT NULL,
+    request_hash TEXT NOT NULL, ticket TEXT NOT NULL,
+    PRIMARY KEY (subject, request_id)
+);
+"""
+
 
 def setup(con):
     con.executescript(LOG_DDL)
+    con.executescript(REPLAY_DDL)
     con.executescript(OPERATIONS_DDL)
     con.executescript(FOLLOWUP_DDL)
 
@@ -25,6 +34,35 @@ def setup(con):
 
 def look_up(con, ticket):
     return con.execute('SELECT * FROM shuttle_receipts WHERE ticket=?', (ticket,)).fetchone()
+
+
+def replay_decision(con, request, principal, editions, payload):
+    """Return the still-valid recorded receipt for a retried request, else None.
+
+    Keyed on (subject, request_id) rather than on the resolved scope, so a retry
+    of the same request reproduces the original shortlist even if the
+    conversation's destination has since been changed.
+    """
+    if request.request_id is None:
+        return None
+    row = con.execute('SELECT ticket FROM shuttle_replay_index WHERE subject=? AND request_id=?',
+                      (principal.subject, request.request_id)).fetchone()
+    if row is None:
+        return None
+    existing = look_up(con, row['ticket'])
+    if existing is None:
+        return None
+    view = editions.view(con, request.at, existing['scope'])
+    if not same_edition(existing, view):
+        return None
+    if not same_principal(existing, principal):
+        raise ShiftConflict('receipt_identity_conflict', head=view.cursor)
+    if existing['request_hash'] != input_signature(payload):
+        raise ShiftConflict('request_id_reused', head=view.cursor)
+    recorded = json.loads(existing['result'])
+    if safety_changed(recorded, view) or potential_expiry(recorded, request.at):
+        raise ShiftConflict('request_receipt_expired', head=view.cursor)
+    return recorded
 
 
 def check_replay(con, request, principal, view, payload):
@@ -48,6 +86,11 @@ def file_receipt(con, evidence, request, principal, view, payload, ticket):
                 (ticket, principal.subject, request.scope, audience_signature(principal.groups),
                  view.generation, view.cursor, view.safety_epoch, input_signature(payload),
                  request.at.isoformat(), serialize(result)))
+    if request.request_id is not None:
+        con.execute('INSERT INTO shuttle_replay_index VALUES (?,?,?,?) '
+                    'ON CONFLICT(subject, request_id) DO UPDATE SET '
+                    'request_hash=excluded.request_hash, ticket=excluded.ticket',
+                    (principal.subject, request.request_id, input_signature(payload), ticket))
     store_duty_projection(con, ticket, result)
     return result
 

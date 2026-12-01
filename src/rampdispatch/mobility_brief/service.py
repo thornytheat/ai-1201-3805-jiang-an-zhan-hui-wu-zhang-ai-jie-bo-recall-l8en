@@ -12,16 +12,22 @@ def parse(payload, fields, *, clock=None):
     text = payload.get('text', '')
     if not isinstance(text, str) or len(text) > 1000:
         raise InputProblem('invalid_query_length', 'text')
-    scope = key(payload.get('venue'), 'venue')
+    conversation = payload.get('conversation')
+    if conversation is not None:
+        key(conversation, 'conversation')
+    venue = payload.get('venue')
+    if venue is None:
+        if conversation is None:
+            raise InputProblem('invalid_identifier', 'venue')
+        scope = None
+    else:
+        scope = key(venue, 'venue')
     subject = key(payload.get('subject'), 'subject')
     at = instant(payload['at']) if 'at' in payload else (clock or datetime.now(timezone.utc))
     limit = payload.get('limit', 5)
     if type(limit) is not int or not 1 <= limit <= 30:
         raise InputProblem('limit_out_of_range', 'limit')
-    conversation = payload.get('conversation')
     request_id = payload.get('request_id')
-    if conversation is not None:
-        key(conversation, 'conversation')
     if request_id is not None:
         key(request_id, 'request_id')
     facts = checked_facts(payload.get('facts', {}), fields)
