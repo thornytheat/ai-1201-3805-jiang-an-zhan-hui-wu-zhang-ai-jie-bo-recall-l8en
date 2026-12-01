@@ -1,0 +1,143 @@
+{
+  "publication": "shuttle-opening-sheet",
+  "expected_cursor": 0,
+  "changes": [
+    {
+      "id": "shuttle-001",
+      "kind": "shuttle",
+      "op": "put",
+      "body": {
+        "label": "Q2 quay ramp connector",
+        "text": "Foldable wheelchair ramp service between North Crane and pavilion",
+        "scope": "quay-expo",
+        "attributes": {
+          "stop": "ferry-gate",
+          "walk_from": {
+            "pier-one": 94
+          },
+          "validated_boardings": 38,
+          "departs": "2030-06-05T14:20:00Z",
+          "arrives": "2030-06-05T14:44:00Z",
+          "securement_spaces": 3,
+          "ramp_inspected": true
+        },
+        "terms": [
+          "ramp"
+        ]
+      }
+    },
+    {
+      "id": "shuttle-004",
+      "kind": "shuttle",
+      "op": "put",
+      "body": {
+        "label": "Q2 quay ramp connector / exception",
+        "text": "Foldable wheelchair ramp service between North Crane and pavilion",
+        "scope": "quay-expo",
+        "attributes": {
+          "stop": "ferry-gate",
+          "walk_from": {
+            "pier-one": 94
+          },
+          "validated_boardings": 38,
+          "departs": "2030-06-05T14:20:00Z",
+          "arrives": "2030-06-05T14:44:00Z",
+          "securement_spaces": 3,
+          "ramp_inspected": false
+        },
+        "terms": [
+          "ramp"
+        ]
+      }
+    },
+    {
+      "id": "shuttle-010",
+      "kind": "shuttle",
+      "op": "put",
+      "body": {
+        "label": "Q2 quay ramp connector / affiliate only",
+        "text": "Foldable wheelchair ramp service between North Crane and pavilion",
+        "scope": "quay-expo",
+        "attributes": {
+          "stop": "ferry-gate",
+          "walk_from": {
+            "pier-one": 94
+          },
+          "validated_boardings": 38,
+          "departs": "2030-06-05T14:20:00Z",
+          "arrives": "2030-06-05T14:44:00Z",
+          "securement_spaces": 3,
+          "ramp_inspected": true
+        },
+        "groups": [
+          "regional-supervisor"
+        ]
+      }
+    },
+    {
+      "id": "shuttle-018",
+      "kind": "shuttle",
+      "op": "put",
+      "body": {
+        "label": "Q2 quay ramp connector / next schedule",
+        "text": "Foldable wheelchair ramp service between North Crane and pavilion",
+        "scope": "quay-expo",
+        "attributes": {
+          "stop": "ferry-gate",
+          "walk_from": {
+            "pier-one": 94
+          },
+          "validated_boardings": 38,
+          "departs": "2030-06-05T14:20:00Z",
+          "arrives": "2030-06-05T14:44:00Z",
+          "securement_spaces": 3,
+          "ramp_inspected": true
+        },
+        "valid_from": "2030-06-07T09:00:00Z"
+      }
+    },
+    {
+      "id": "shuttle-025",
+      "kind": "shuttle",
+      "op": "put",
+      "body": {
+        "label": "Q2 quay ramp connector / previous schedule",
+        "text": "Foldable wheelchair ramp service between North Crane and pavilion",
+        "scope": "quay-expo",
+        "attributes": {
+          "stop": "ferry-gate",
+          "walk_from": {
+            "pier-one": 94
+          },
+          "validated_boardings": 38,
+          "departs": "2030-06-05T14:20:00Z",
+          "arrives": "2030-06-05T14:44:00Z",
+          "securement_spaces": 3,
+          "ramp_inspected": true
+        },
+        "valid_until": "2030-06-05T13:58:00Z"
+      }
+    },
+    {
+      "id": "shuttle-031",
+      "kind": "shuttle",
+      "op": "put",
+      "body": {
+        "label": "Q2 quay ramp connector / neighboring region",
+        "text": "Foldable wheelchair ramp service between North Crane and pavilion",
+        "scope": "separate-branch",
+        "attributes": {
+          "stop": "ferry-gate",
+          "walk_from": {
+            "pier-one": 94
+          },
+          "validated_boardings": 38,
+          "departs": "2030-06-05T14:20:00Z",
+          "arrives": "2030-06-05T14:44:00Z",
+          "securement_spaces": 3,
+          "ramp_inspected": true
+        }
+      }
+    }
+  ]
+}

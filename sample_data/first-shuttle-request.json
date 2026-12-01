@@ -1,0 +1,14 @@
+{
+  "text": "ramp",
+  "subject": "preview-operator",
+  "venue": "quay-expo",
+  "at": "2030-06-05T14:00:00Z",
+  "facts": {
+    "stop": "ferry-gate",
+    "max_walk": 175,
+    "wheelchairs": 2,
+    "connect_by": "2030-06-05T15:45:00Z"
+  },
+  "limit": 3,
+  "request_id": "desk-preview"
+}
